@@ -15,3 +15,4 @@ ASTEROID_MAX_RADIUS = ASTEROID_MIN_RADIUS * ASTEROID_KINDS
 
 SHOT_RADIUS = 5           # pixels
 PLAYER_SHOOT_SPEED = 500  # pixels per second
+PLAYER_SHOOT_COOLDOWN_SECONDS = 0.3  # seconds between shots (prevents holding SPACE to spam)
