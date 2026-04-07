@@ -1,11 +1,14 @@
+# Centralizing all magic numbers here means you change a value once
+# and it affects everything that imports it.
+
 SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 PLAYER_RADIUS = 20
 LINE_WIDTH = 2
-PLAYER_TURN_SPEED = 300
-PLAYER_SPEED = 200
+PLAYER_TURN_SPEED = 300  # degrees per second
+PLAYER_SPEED = 200       # pixels per second
 
 ASTEROID_MIN_RADIUS = 20
-ASTEROID_KINDS = 3
+ASTEROID_KINDS = 3        # small / medium / large
 ASTEROID_SPAWN_RATE_SECONDS = 0.8
 ASTEROID_MAX_RADIUS = ASTEROID_MIN_RADIUS * ASTEROID_KINDS

@@ -1,6 +1,7 @@
+import sys
 import pygame
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
-from logger import log_state
+from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
@@ -11,13 +12,17 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
 
-    updatable = pygame.sprite.Group()
-    drawable = pygame.sprite.Group()
-    asteroids = pygame.sprite.Group()
+    # Sprite Groups let us call update/draw on every object at once
+    # without keeping track of individual instances.
+    updatable = pygame.sprite.Group()  # everything that moves/ticks
+    drawable = pygame.sprite.Group()   # everything that renders
+    asteroids = pygame.sprite.Group()  # asteroids only (for collision checks later)
 
+    # Setting `containers` on the CLASS before instantiation means any new
+    # Player() or Asteroid() will automatically register itself into these groups.
     Player.containers = (updatable, drawable)
     Asteroid.containers = (asteroids, updatable, drawable)
-    AsteroidField.containers = (updatable)
+    AsteroidField.containers = (updatable)  # spawner ticks but doesn't draw
 
     player_init_x = SCREEN_WIDTH / 2
     player_init_y = SCREEN_HEIGHT / 2
@@ -33,21 +38,34 @@ def main():
         ]
     )
 
+    # The game loop — runs once per frame (target: 60fps)
     while True:
-        log_state()
+        log_state()  # snapshot game state to file ~once/second for debugging
+
+        # Process OS/window events (e.g. clicking the close button)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
-        screen.fill("black")
 
+        screen.fill("black")  # clear the previous frame
+
+        # Move/tick every object. dt keeps speed frame-rate independent:
+        # position += speed * dt means "pixels per second" regardless of fps.
         for object in updatable:
             object.update(dt)
 
+        for asteroid in asteroids:
+            if player.collides_with(asteroid):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
+
+        # Render every object onto the screen surface
         for object in drawable:
             object.draw(screen)
 
-        pygame.display.flip()
-        dt = clock.tick(60) / 1000
+        pygame.display.flip()         # push the finished frame to the display
+        dt = clock.tick(60) / 1000    # wait to cap at 60fps, then record elapsed seconds
 
     print(initial_message)
 
