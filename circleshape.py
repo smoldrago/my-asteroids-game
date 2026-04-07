@@ -28,4 +28,6 @@ class CircleShape(pygame.sprite.Sprite):
         pass
 
     def collides_with(self, other):
+        # Two circles overlap when the distance between their centers
+        # is less than or equal to the sum of their radii.
         return self.position.distance_to(other.position) <= self.radius + other.radius

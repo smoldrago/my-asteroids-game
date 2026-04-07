@@ -5,6 +5,7 @@ from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
+from shot import Shot
 
 def main():
     pygame.init()
@@ -17,12 +18,14 @@ def main():
     updatable = pygame.sprite.Group()  # everything that moves/ticks
     drawable = pygame.sprite.Group()   # everything that renders
     asteroids = pygame.sprite.Group()  # asteroids only (for collision checks later)
+    shots = pygame.sprite.Group()      # shots only (for collision checks against asteroids)
 
     # Setting `containers` on the CLASS before instantiation means any new
     # Player() or Asteroid() will automatically register itself into these groups.
     Player.containers = (updatable, drawable)
     Asteroid.containers = (asteroids, updatable, drawable)
     AsteroidField.containers = (updatable)  # spawner ticks but doesn't draw
+    Shot.containers = (shots, drawable, updatable)  # shots tick, render, and are checked for hits
 
     player_init_x = SCREEN_WIDTH / 2
     player_init_y = SCREEN_HEIGHT / 2
@@ -54,6 +57,9 @@ def main():
         for object in updatable:
             object.update(dt)
 
+        # Collision detection: check if the player overlaps any asteroid.
+        # collides_with() compares circle radii — no pixel-perfect detection needed
+        # for this style of game.
         for asteroid in asteroids:
             if player.collides_with(asteroid):
                 log_event("player_hit")
