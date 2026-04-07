@@ -65,6 +65,14 @@ def main():
                 log_event("player_hit")
                 print("Game over!")
                 sys.exit()
+            # For each asteroid still alive, check every shot against it.
+            # kill() removes the sprite from all its groups, so it stops
+            # being updated, drawn, and checked in future frames.
+            for shot in shots:
+                if shot.collides_with(asteroid):
+                    log_event("asteroid_shot")
+                    shot.kill()
+                    asteroid.kill()
 
         # Render every object onto the screen surface
         for object in drawable:
