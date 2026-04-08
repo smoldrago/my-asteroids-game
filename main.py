@@ -1,11 +1,14 @@
 import sys
+
 import pygame
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT
-from logger import log_state, log_event
-from player import Player
+
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
+from constants import SCREEN_HEIGHT, SCREEN_WIDTH
+from logger import log_event, log_state
+from player import Player
 from shot import Shot
+
 
 def main():
     pygame.init()
@@ -16,16 +19,20 @@ def main():
     # Sprite Groups let us call update/draw on every object at once
     # without keeping track of individual instances.
     updatable = pygame.sprite.Group()  # everything that moves/ticks
-    drawable = pygame.sprite.Group()   # everything that renders
+    drawable = pygame.sprite.Group()  # everything that renders
     asteroids = pygame.sprite.Group()  # asteroids only (for collision checks later)
-    shots = pygame.sprite.Group()      # shots only (for collision checks against asteroids)
+    shots = pygame.sprite.Group()  # shots only (for collision checks against asteroids)
 
     # Setting `containers` on the CLASS before instantiation means any new
     # Player() or Asteroid() will automatically register itself into these groups.
     Player.containers = (updatable, drawable)
     Asteroid.containers = (asteroids, updatable, drawable)
-    AsteroidField.containers = (updatable)  # spawner ticks but doesn't draw
-    Shot.containers = (shots, drawable, updatable)  # shots tick, render, and are checked for hits
+    AsteroidField.containers = updatable  # spawner ticks but doesn't draw
+    Shot.containers = (
+        shots,
+        drawable,
+        updatable,
+    )  # shots tick, render, and are checked for hits
 
     player_init_x = SCREEN_WIDTH / 2
     player_init_y = SCREEN_HEIGHT / 2
@@ -37,7 +44,7 @@ def main():
         [
             f"Starting Asteroids with pygame version: {pygame.version.ver}",
             f"Screen width: {SCREEN_WIDTH}",
-            f"Screen height: {SCREEN_HEIGHT}"
+            f"Screen height: {SCREEN_HEIGHT}",
         ]
     )
 
@@ -72,16 +79,17 @@ def main():
                 if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
                     shot.kill()
-                    asteroid.kill()
+                    asteroid.split()
 
         # Render every object onto the screen surface
         for object in drawable:
             object.draw(screen)
 
-        pygame.display.flip()         # push the finished frame to the display
-        dt = clock.tick(60) / 1000    # wait to cap at 60fps, then record elapsed seconds
+        pygame.display.flip()  # push the finished frame to the display
+        dt = clock.tick(60) / 1000  # wait to cap at 60fps, then record elapsed seconds
 
     print(initial_message)
+
 
 if __name__ == "__main__":
     main()

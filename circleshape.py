@@ -1,5 +1,6 @@
 import pygame
 
+
 # Base class for all game objects (Player, Asteroid).
 # Inheriting from pygame.sprite.Sprite lets instances be managed
 # by Sprite Groups, which handle bulk update/draw calls.
