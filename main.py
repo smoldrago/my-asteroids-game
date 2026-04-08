@@ -48,6 +48,8 @@ def main():
         ]
     )
 
+    print(initial_message)  # printed once before the loop starts; was previously unreachable after the loop
+
     # The game loop — runs once per frame (target: 60fps)
     while True:
         log_state()  # snapshot game state to file ~once/second for debugging
@@ -79,7 +81,7 @@ def main():
                 if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
                     shot.kill()
-                    asteroid.split()
+                    asteroid.split()  # destroys asteroid and spawns two smaller ones (unless already minimum size)
 
         # Render every object onto the screen surface
         for object in drawable:
@@ -87,8 +89,6 @@ def main():
 
         pygame.display.flip()  # push the finished frame to the display
         dt = clock.tick(60) / 1000  # wait to cap at 60fps, then record elapsed seconds
-
-    print(initial_message)
 
 
 if __name__ == "__main__":
